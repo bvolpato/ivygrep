@@ -708,11 +708,16 @@ pub(crate) fn metadata_file_hash(metadata: &fs::Metadata) -> String {
     hex::encode(xxhash_rust::xxh3::xxh3_128(&data[..len]).to_le_bytes())
 }
 
+/// Hashes every path and file hash. `diff` treats equal root hashes as "no
+/// change", so two different maps must not give the hasher the same bytes. A
+/// path cannot contain a NUL byte, and neither can a hash.
 fn root_hash(files: &BTreeMap<String, String>) -> String {
     let mut hasher = xxhash_rust::xxh3::Xxh3::new();
     for (path, hash) in files {
         hasher.update(path.as_bytes());
+        hasher.update(&[0]);
         hasher.update(hash.as_bytes());
+        hasher.update(&[0]);
     }
     hex::encode(hasher.digest128().to_le_bytes())
 }
@@ -1060,6 +1065,35 @@ mod tests {
     }
 
     #[test]
+    fn rename_to_a_name_with_another_files_hash_changes_the_root_hash() {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        fs::create_dir(root.join("d")).unwrap();
+        fs::write(root.join("a.rs"), "fn alpha() {}\n").unwrap();
+        fs::write(root.join("d/b.rs"), "fn beta() {}\n").unwrap();
+        let before = MerkleSnapshot::build(root, false).unwrap();
+
+        // Without a separator, the new path continues the old text: the path
+        // and hash of `a.rs`, then the old path of `b.rs`. A directory rename
+        // keeps the metadata of the files in the directory.
+        let renamed = format!("a.rs{}d", before.files["a.rs"]);
+        fs::remove_file(root.join("a.rs")).unwrap();
+        fs::rename(root.join("d"), root.join(&renamed)).unwrap();
+        let after = MerkleSnapshot::build(root, false).unwrap();
+
+        assert_ne!(before.root_hash, after.root_hash);
+        let diff = before.diff(&after);
+        assert_eq!(
+            diff.deleted,
+            vec![PathBuf::from("a.rs"), PathBuf::from("d/b.rs")]
+        );
+        assert_eq!(
+            diff.added_or_modified,
+            vec![(PathBuf::from(renamed).join("b.rs"), false)]
+        );
+    }
+
+    #[test]
     fn streaming_root_hash_matches_contiguous_hash() {
         let files = BTreeMap::from([
             ("README.md".to_string(), "0123456789abcdef".to_string()),
@@ -1071,7 +1105,10 @@ mod tests {
         ]);
         let contiguous: Vec<u8> = files
             .iter()
-            .flat_map(|(path, hash)| path.bytes().chain(hash.bytes()))
+            .flat_map(|(path, hash)| {
+                let path = path.bytes().chain([0]);
+                path.chain(hash.bytes()).chain([0])
+            })
             .collect();
 
         assert_eq!(

@@ -4,6 +4,10 @@ All notable changes to ivygrep are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- An index update sees a deletion and a directory rename that put the metadata hash of the deleted file into a path. Two different sets of files had the same root hash, and the update reported no change until another file changed.
+
 ## [1.4.0] - 2026-11-27
 
 ### Upgrade notes
