@@ -564,7 +564,11 @@ fn file_that_was_swapped_during_a_run_is_indexed_by_the_next_run() {
         once(Stage::Scan, &dir.join("target.rs"), move || {
             fs::rename(&swapped, &away).unwrap();
             fs::create_dir(&swapped).unwrap();
-            fs::write(swapped.join("target.rs"), "pub fn impostor_marker() {}\n").unwrap();
+            fs::write(
+                swapped.join("target.rs"),
+                "pub fn impostor_replacement_marker() {}\n",
+            )
+            .unwrap();
         });
         index_workspace(&workspace, &model).unwrap();
         let hits = |query| {
@@ -572,7 +576,7 @@ fn file_that_was_swapped_during_a_run_is_indexed_by_the_next_run() {
                 .unwrap()
                 .len()
         };
-        assert_eq!(hits("impostor_marker"), 1, "git={use_git}");
+        assert_eq!(hits("impostor_replacement_marker"), 1, "git={use_git}");
 
         // A directory rename keeps the metadata of the files in the directory,
         // so the original file has the metadata that the first run recorded.
@@ -581,7 +585,7 @@ fn file_that_was_swapped_during_a_run_is_indexed_by_the_next_run() {
         let summary = index_workspace(&workspace, &model).unwrap();
         assert_eq!(summary.indexed_files, 1, "git={use_git}");
         assert_eq!(hits("original_marker"), 1, "git={use_git}");
-        assert_eq!(hits("impostor_marker"), 0, "git={use_git}");
+        assert_eq!(hits("impostor_replacement_marker"), 0, "git={use_git}");
         assert_eq!(
             index_workspace(&workspace, &model).unwrap().indexed_files,
             0,
