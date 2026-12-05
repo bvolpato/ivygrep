@@ -294,6 +294,8 @@ fn source_batch_len(files: &crate::workspace_file::RootHandle, paths: &[(PathBuf
 struct SkippedSources {
     vanished: Vec<PathBuf>,
     unreadable: Vec<PathBuf>,
+    /// Another file had this path when the run read it.
+    replaced: Vec<PathBuf>,
 }
 
 struct IndexBatchProducer {
@@ -394,7 +396,16 @@ fn spawn_index_batch_producer(
                         };
 
                         let abs_path = root.join(rel_path);
-                        let read = files.open(rel_path).and_then(read_indexable_source);
+                        let read = files.open(rel_path).and_then(|file| {
+                            // The open file belongs to the content. Its path
+                            // can name the scanned file again after the read.
+                            if let Some(snapshot) = &current_snapshot
+                                && !snapshot.matches_scan(rel_path, &file.metadata()?)
+                            {
+                                skipped.lock().unwrap().replaced.push(rel_path.clone());
+                            }
+                            read_indexable_source(file)
+                        });
                         #[cfg(test)]
                         let read = crate::merkle::test_support::check(
                             crate::merkle::test_support::Stage::Index,
@@ -1919,11 +1930,16 @@ fn index_workspace_inner(
     }
 
     let skipped = producer.finish()?;
-    // The stores do not hold the content of a file that the run skipped. Its
-    // snapshot hash must not claim that the file is indexed.
+    // The stores do not hold the content of a file that the run skipped, or
+    // that another file replaced after the scan. Its snapshot hash must not
+    // claim that the file is indexed.
     let pending_snapshot = pending_snapshot.map(|mut snapshot| {
-        if !skipped.vanished.is_empty() || !skipped.unreadable.is_empty() {
+        if !skipped.vanished.is_empty()
+            || !skipped.unreadable.is_empty()
+            || !skipped.replaced.is_empty()
+        {
             let snapshot = Arc::make_mut(&mut snapshot);
+            snapshot.mark_replaced(&skipped.replaced);
             snapshot.mark_vanished(&skipped.vanished);
             snapshot.mark_unreadable(&skipped.unreadable);
         }
@@ -1960,7 +1976,9 @@ fn index_workspace_inner(
     unreadable_files.extend(skipped.unreadable);
     unreadable_files.sort();
     unreadable_files.dedup();
-    *sources_skipped = !skipped.vanished.is_empty() || !unreadable_files.is_empty();
+    *sources_skipped = !skipped.vanished.is_empty()
+        || !skipped.replaced.is_empty()
+        || !unreadable_files.is_empty();
     if defer_secondary_indexes {
         create_secondary_indexes(&tx)?;
     }
