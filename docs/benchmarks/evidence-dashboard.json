@@ -2033,7 +2033,7 @@
       "path": ".github/workflows/release.yml",
       "publication_commit": null,
       "publication_status": "not pinned to an immutable revision",
-      "sha256": "e27efeae867d7e7fbf651817e2b1f4a393ecdfbfbe7c27d31e6a6616973dfd2a",
+      "sha256": "d728583ab2ac9113bbee25918f8e1ad1464d4ff55b8d957807f813a050f5731f",
       "source_commit": null,
       "summary": {
         "artifact_acceptance": true,
