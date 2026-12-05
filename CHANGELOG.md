@@ -7,6 +7,7 @@ All notable changes to ivygrep are documented in this file.
 ### Fixed
 
 - An index update sees a deletion and a directory rename that put the metadata hash of the deleted file into a path. Two different sets of files had the same root hash, and the update reported no change until another file changed.
+- The next update that scans the workspace repairs a file that another file replaced while an update read it, such as when a directory is renamed away and back. The index kept the content of the other file, and later updates reported no change. Two comparisons of a worktree overlay with its base do not have this check yet.
 
 ## [1.4.0] - 2026-11-27
 
