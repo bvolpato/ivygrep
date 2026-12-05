@@ -18,6 +18,9 @@ pub(crate) const MAX_INDEXABLE_FILE_BYTES: u64 = 16 * 1024 * 1024;
 const VANISHED_FILE_HASH: &str = "vanished";
 /// Replaces the metadata hash of a regular file that may not be read.
 const UNREADABLE_FILE_HASH: &str = "unreadable";
+/// Replaces the metadata hash of a file if another file had its path when it
+/// was indexed.
+const REPLACED_FILE_HASH: &str = "replaced";
 
 /// Whether `error` means that this process may not read the regular file at
 /// `path`. A contained read that rejects an unsafe path has no OS error code.
@@ -212,16 +215,18 @@ impl MerkleSnapshot {
     }
 
     pub(crate) fn path_matches_metadata_snapshot(path: &Path, snapshot_hash: &str) -> bool {
-        let Some(expected_hash) = snapshot_hash
-            .strip_suffix("-0")
-            .or_else(|| snapshot_hash.strip_suffix("-1"))
-        else {
-            return false;
-        };
         fs::metadata(path).ok().is_some_and(|metadata| {
             metadata.len() <= MAX_INDEXABLE_FILE_BYTES
-                && metadata_file_hash(&metadata) == expected_hash
+                && matches_metadata_hash(&metadata, snapshot_hash)
         })
+    }
+
+    /// Whether `metadata` of an open file is what the scan recorded for
+    /// `rel_path`. A path that the snapshot does not list has no record.
+    pub(crate) fn matches_scan(&self, rel_path: &Path, metadata: &fs::Metadata) -> bool {
+        self.files
+            .get(&index_path_string(rel_path))
+            .is_none_or(|hash| matches_metadata_hash(metadata, hash))
     }
 
     fn build_inner(root: &Path, content_based: bool, skip_gitignore: bool) -> Result<Self> {
@@ -624,6 +629,15 @@ impl MerkleSnapshot {
         self.replace_hashes(rel_paths, VANISHED_FILE_HASH);
     }
 
+    /// Records that the index holds the content of other files for `rel_paths`.
+    ///
+    /// A file that another one replaced after the scan can return with the
+    /// metadata that the scan recorded, as when a directory is renamed away
+    /// and back. The new hash matches no file, so the next run reads it again.
+    pub(crate) fn mark_replaced(&mut self, rel_paths: &[PathBuf]) {
+        self.replace_hashes(rel_paths, REPLACED_FILE_HASH);
+    }
+
     /// Records that `rel_paths` may not be read. The index keeps the chunks
     /// that it has for them, and the next run reads them again.
     pub(crate) fn mark_unreadable(&mut self, rel_paths: &[PathBuf]) {
@@ -681,6 +695,13 @@ fn validate_workspace_root(root: &Path) -> Result<()> {
         root.display()
     );
     Ok(())
+}
+
+fn matches_metadata_hash(metadata: &fs::Metadata, snapshot_hash: &str) -> bool {
+    snapshot_hash
+        .strip_suffix("-0")
+        .or_else(|| snapshot_hash.strip_suffix("-1"))
+        .is_some_and(|expected_hash| metadata_file_hash(metadata) == expected_hash)
 }
 
 pub(crate) fn metadata_file_hash(metadata: &fs::Metadata) -> String {
@@ -742,6 +763,22 @@ pub(crate) mod test_support {
     static FAILURES: LazyLock<Mutex<HashMap<(Stage, PathBuf), ErrorKind>>> =
         LazyLock::new(|| Mutex::new(HashMap::new()));
 
+    type Action = Box<dyn FnOnce() + Send>;
+
+    static ACTIONS: LazyLock<Mutex<HashMap<(Stage, PathBuf), Action>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+
+    /// Runs `action` once, when a run reaches `stage` for `path`.
+    #[cfg(unix)]
+    pub(crate) fn once(stage: Stage, path: &Path, action: impl FnOnce() + Send + 'static) {
+        let action: Action = Box::new(action);
+        let previous = ACTIONS
+            .lock()
+            .unwrap()
+            .insert((stage, path.to_path_buf()), action);
+        assert!(previous.is_none());
+    }
+
     pub(crate) struct FailingFile(Stage, PathBuf);
 
     impl Drop for FailingFile {
@@ -764,6 +801,10 @@ pub(crate) mod test_support {
     }
 
     pub(crate) fn check(stage: Stage, path: &Path) -> std::io::Result<()> {
+        let action = ACTIONS.lock().unwrap().remove(&(stage, path.to_path_buf()));
+        if let Some(action) = action {
+            action();
+        }
         match FAILURES.lock().unwrap().get(&(stage, path.to_path_buf())) {
             Some(kind) => Err((*kind).into()),
             None => Ok(()),

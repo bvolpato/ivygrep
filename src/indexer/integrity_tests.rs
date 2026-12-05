@@ -515,6 +515,85 @@ fn file_that_returns_after_it_vanished_is_indexed_by_the_next_run() {
     }
 }
 
+/// The scan has the directory open, and Windows may not rename an open one.
+#[cfg(unix)]
+#[test]
+#[serial]
+fn file_that_was_swapped_during_a_run_is_indexed_by_the_next_run() {
+    use crate::merkle::test_support::{Stage, once};
+
+    // A clean Git checkout must not record the first run as current.
+    for use_git in [false, true] {
+        let home = tempdir().unwrap();
+        unsafe { std::env::set_var("IVYGREP_HOME", home.path()) };
+        let root = tempdir().unwrap();
+        let hold = tempdir().unwrap();
+        fs::create_dir(root.path().join("dir")).unwrap();
+        fs::write(
+            root.path().join("dir/target.rs"),
+            "pub fn original_marker() {}\n",
+        )
+        .unwrap();
+        if use_git {
+            git(root.path(), &["init", "-q"]);
+            git(root.path(), &["config", "core.autocrlf", "false"]);
+            git(root.path(), &["add", "."]);
+            git(
+                root.path(),
+                &[
+                    "-c",
+                    "user.name=Fixture",
+                    "-c",
+                    "user.email=fixture@example.invalid",
+                    "-c",
+                    "commit.gpgsign=false",
+                    "commit",
+                    "-qm",
+                    "fixture",
+                ],
+            );
+        }
+        let workspace = Workspace::resolve(root.path()).unwrap();
+        let model = HashEmbeddingModel::new(crate::EMBEDDING_DIMENSIONS);
+
+        // Another directory takes the place of `dir` after the scan read the
+        // metadata of the file, and before the indexer reads its content.
+        let dir = workspace.root.join("dir");
+        let held = hold.path().join("dir");
+        let (swapped, away) = (dir.clone(), held.clone());
+        once(Stage::Scan, &dir.join("target.rs"), move || {
+            fs::rename(&swapped, &away).unwrap();
+            fs::create_dir(&swapped).unwrap();
+            fs::write(
+                swapped.join("target.rs"),
+                "pub fn impostor_replacement_marker() {}\n",
+            )
+            .unwrap();
+        });
+        index_workspace(&workspace, &model).unwrap();
+        let hits = |query| {
+            literal_search(&workspace, query, &SearchOptions::default())
+                .unwrap()
+                .len()
+        };
+        assert_eq!(hits("impostor_replacement_marker"), 1, "git={use_git}");
+
+        // A directory rename keeps the metadata of the files in the directory,
+        // so the original file has the metadata that the first run recorded.
+        fs::remove_dir_all(&dir).unwrap();
+        fs::rename(&held, &dir).unwrap();
+        let summary = index_workspace(&workspace, &model).unwrap();
+        assert_eq!(summary.indexed_files, 1, "git={use_git}");
+        assert_eq!(hits("original_marker"), 1, "git={use_git}");
+        assert_eq!(hits("impostor_replacement_marker"), 0, "git={use_git}");
+        assert_eq!(
+            index_workspace(&workspace, &model).unwrap().indexed_files,
+            0,
+            "git={use_git}"
+        );
+    }
+}
+
 #[test]
 #[serial]
 fn unchanged_sources_repair_invalid_stores_before_noop() {
