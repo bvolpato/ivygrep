@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796015452338,
+  "lastUpdate": 1796462621518,
   "repoUrl": "https://github.com/bvolpato/ivygrep",
   "entries": {
     "Rust Benchmark": [
@@ -84934,6 +84934,190 @@ window.BENCHMARK_DATA = {
           {
             "name": "critical_journeys/exact_filtered_vector_subset_top_50_in_50k_hot/25000",
             "value": 1292.52,
+            "unit": "µs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f5eb6de76cbc85b35082e6bf69604021517bb621",
+          "message": "Bump the cargo group with 11 updates (#516)\n\n* Bump the cargo group with 11 updates\n\nBumps the cargo group with 11 updates:\n\n| Package | From | To |\n| --- | --- | --- |\n| [clap](https://github.com/clap-rs/clap) | `4.6.7` | `4.6.9` |\n| [regex](https://github.com/rust-lang/regex) | `1.13.1` | `1.13.2` |\n| [regex-syntax](https://github.com/rust-lang/regex) | `0.8.11` | `0.8.12` |\n| [notify](https://github.com/notify-rs/notify) | `8.2.2` | `9.0.0` |\n| [smallvec](https://github.com/smallvec/smallvec) | `1.16.5` | `1.16.6` |\n| [toml_edit](https://github.com/toml-rs/toml) | `0.25.19+spec-1.1.0` | `0.25.20+spec-1.1.0` |\n| [uuid](https://github.com/uuid-rs/uuid) | `1.29.2` | `1.29.3` |\n| [lru](https://github.com/jeromefroe/lru-rs) | `0.19.0` | `0.19.1` |\n| [tree-sitter-c-sharp](https://github.com/tree-sitter/tree-sitter-c-sharp) | `0.23.5` | `0.24.0` |\n| [tree-sitter-php](https://github.com/tree-sitter/tree-sitter-php) | `0.25.1` | `0.25.2` |\n| [xxhash-rust](https://github.com/DoumanAsh/xxhash-rust) | `0.8.19` | `0.8.21` |\n\n\nUpdates `clap` from 4.6.7 to 4.6.9\n- [Release notes](https://github.com/clap-rs/clap/releases)\n- [Changelog](https://github.com/clap-rs/clap/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/clap-rs/clap/compare/clap_complete-v4.6.7...clap_complete-v4.6.9)\n\nUpdates `regex` from 1.13.1 to 1.13.2\n- [Release notes](https://github.com/rust-lang/regex/releases)\n- [Changelog](https://github.com/rust-lang/regex/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/rust-lang/regex/compare/1.13.1...1.13.2)\n\nUpdates `regex-syntax` from 0.8.11 to 0.8.12\n- [Release notes](https://github.com/rust-lang/regex/releases)\n- [Changelog](https://github.com/rust-lang/regex/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/rust-lang/regex/commits)\n\nUpdates `notify` from 8.2.2 to 9.0.0\n- [Release notes](https://github.com/notify-rs/notify/releases)\n- [Changelog](https://github.com/notify-rs/notify/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/notify-rs/notify/compare/notify-8.2.2...notify-9.0.0)\n\nUpdates `smallvec` from 1.16.5 to 1.16.6\n- [Release notes](https://github.com/smallvec/smallvec/releases)\n- [Commits](https://github.com/smallvec/smallvec/compare/v1.16.5...v1.16.6)\n\nUpdates `toml_edit` from 0.25.19+spec-1.1.0 to 0.25.20+spec-1.1.0\n- [Commits](https://github.com/toml-rs/toml/compare/v0.25.19...v0.25.20)\n\nUpdates `uuid` from 1.29.2 to 1.29.3\n- [Release notes](https://github.com/uuid-rs/uuid/releases)\n- [Commits](https://github.com/uuid-rs/uuid/compare/v1.29.2...v1.29.3)\n\nUpdates `lru` from 0.19.0 to 0.19.1\n- [Changelog](https://github.com/jeromefroe/lru-rs/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/jeromefroe/lru-rs/compare/0.19.0...0.19.1)\n\nUpdates `tree-sitter-c-sharp` from 0.23.5 to 0.24.0\n- [Release notes](https://github.com/tree-sitter/tree-sitter-c-sharp/releases)\n- [Changelog](https://github.com/tree-sitter/tree-sitter-c-sharp/blob/master/Release.md)\n- [Commits](https://github.com/tree-sitter/tree-sitter-c-sharp/compare/v0.23.5...v0.24.0)\n\nUpdates `tree-sitter-php` from 0.25.1 to 0.25.2\n- [Release notes](https://github.com/tree-sitter/tree-sitter-php/releases)\n- [Commits](https://github.com/tree-sitter/tree-sitter-php/compare/v0.25.1...v0.25.2)\n\nUpdates `xxhash-rust` from 0.8.19 to 0.8.21\n- [Commits](https://github.com/DoumanAsh/xxhash-rust/commits)\n\n---\nupdated-dependencies:\n- dependency-name: clap\n  dependency-version: 4.6.9\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n- dependency-name: regex\n  dependency-version: 1.13.2\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n- dependency-name: regex-syntax\n  dependency-version: 0.8.12\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n- dependency-name: notify\n  dependency-version: 9.0.0\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n  dependency-group: cargo\n- dependency-name: smallvec\n  dependency-version: 1.16.6\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n- dependency-name: toml_edit\n  dependency-version: 0.25.20+spec-1.1.0\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n- dependency-name: uuid\n  dependency-version: 1.29.3\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n- dependency-name: lru\n  dependency-version: 0.19.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n- dependency-name: tree-sitter-c-sharp\n  dependency-version: 0.24.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: cargo\n- dependency-name: tree-sitter-php\n  dependency-version: 0.25.2\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n- dependency-name: xxhash-rust\n  dependency-version: 0.8.21\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\n\n* [fix] Update yanked pin-project-lite to 0.2.19\n\n---------\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Bruno Volpato <brunocvcunha@gmail.com>",
+          "timestamp": "2026-12-05T03:43:15-05:00",
+          "tree_id": "6a318e31ac0829a739e960d621256b5b2169d7cc",
+          "url": "https://github.com/bvolpato/ivygrep/commit/f5eb6de76cbc85b35082e6bf69604021517bb621"
+        },
+        "date": 1796462620883,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "indexer/index_small_workspace",
+            "value": 37614.33,
+            "unit": "µs"
+          },
+          {
+            "name": "indexer/incremental_reindex_no_change",
+            "value": 4463.77,
+            "unit": "µs"
+          },
+          {
+            "name": "indexer/worktree_overlay_one_file_delta",
+            "value": 62255.69,
+            "unit": "µs"
+          },
+          {
+            "name": "indexer_bulk/fresh_index_30k_chunks",
+            "value": 168780.09,
+            "unit": "µs"
+          },
+          {
+            "name": "chunking/chunk_rust_small_file",
+            "value": 11.21,
+            "unit": "µs"
+          },
+          {
+            "name": "chunking/chunk_rust_100_fns",
+            "value": 1734.57,
+            "unit": "µs"
+          },
+          {
+            "name": "chunking/chunk_python_100_fns",
+            "value": 1432.61,
+            "unit": "µs"
+          },
+          {
+            "name": "merkle/scan_500_files",
+            "value": 2933.49,
+            "unit": "µs"
+          },
+          {
+            "name": "merkle/diff_500_files_no_change",
+            "value": 2816.41,
+            "unit": "µs"
+          },
+          {
+            "name": "embedding/hash_embed_single",
+            "value": 1.24,
+            "unit": "µs"
+          },
+          {
+            "name": "embedding/hash_embed_batch_100",
+            "value": 77.94,
+            "unit": "µs"
+          },
+          {
+            "name": "search/hybrid_search_200_files",
+            "value": 4515.08,
+            "unit": "µs"
+          },
+          {
+            "name": "search/literal_search_200_files",
+            "value": 1443.39,
+            "unit": "µs"
+          },
+          {
+            "name": "regex_search/regex_200_files",
+            "value": 1626.34,
+            "unit": "µs"
+          },
+          {
+            "name": "base_search_patterns/hybrid_simple_symbol_1000_files",
+            "value": 2853.97,
+            "unit": "µs"
+          },
+          {
+            "name": "base_search_patterns/hybrid_complex_phrase_1000_files",
+            "value": 3307.85,
+            "unit": "µs"
+          },
+          {
+            "name": "base_search_patterns/bounded_rerank_100_candidates_1000_files",
+            "value": 3916.42,
+            "unit": "µs"
+          },
+          {
+            "name": "base_search_patterns/literal_simple_symbol_1000_files",
+            "value": 599.65,
+            "unit": "µs"
+          },
+          {
+            "name": "base_search_patterns/regex_symbol_1000_files",
+            "value": 4017.76,
+            "unit": "µs"
+          },
+          {
+            "name": "vector_store/upsert_1000_vectors",
+            "value": 225392.73,
+            "unit": "µs"
+          },
+          {
+            "name": "vector_store/search_in_1000_vectors",
+            "value": 149.07,
+            "unit": "µs"
+          },
+          {
+            "name": "hash_vector_build/ingest_5k_hash_vectors",
+            "value": 191670.66,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/incremental_one_file_change_10k_chunks",
+            "value": 22824,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/incremental_100_file_burst_10k_chunks",
+            "value": 88521.39,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/quick_health_cached_10k_chunks",
+            "value": 265.77,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/vector_search_in_50k",
+            "value": 2475.81,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/hash_vector_search_in_50k_distinct_hot",
+            "value": 164.05,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/neural_vector_search_in_50k_distinct_hot",
+            "value": 306.18,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/exact_filtered_vector_top_50_in_50k_distinct_hot",
+            "value": 2744.85,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/exact_filtered_vector_subset_top_50_in_50k_hot/500",
+            "value": 51.1,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/exact_filtered_vector_subset_top_50_in_50k_hot/5000",
+            "value": 324.63,
+            "unit": "µs"
+          },
+          {
+            "name": "critical_journeys/exact_filtered_vector_subset_top_50_in_50k_hot/25000",
+            "value": 1426.15,
             "unit": "µs"
           }
         ]
