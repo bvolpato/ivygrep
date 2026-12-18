@@ -55,7 +55,7 @@ ignore = "0.4.33"
 notify = "9.0"
 parking_lot = "0.13"
 rayon = "1.10"
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.11.0"
@@ -144,7 +144,7 @@ candle_embed = { package = "ivygrep-candle-embed", path = "vendor/candle_embed",
 candle-core = { package = "ivygrep-candle-core", path = "vendor/candle-core-0.11.0", version = "=0.11.0-ivygrep.1", optional = true, features = ["accelerate", "metal"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Storage_FileSystem",
     "Win32_System_SystemInformation",
